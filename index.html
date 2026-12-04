@@ -270,7 +270,7 @@
 <div class="container">
   <div class="brand-bar"><span class="brand-chip">🐔 AviGenio COBB</span><div class="top-actions"><button id="btn-instalar" class="btn-primary" style="display:none" onclick="instalarPWA()">📲 Instalar</button><button class="btn-secondary" onclick="bloquearAhora()">🔒 Bloquear</button><button class="btn-warning" onclick="alternarDemo()">🎭 Demo</button></div></div>
   <h1>MANEJO DE POLLOS COBB 500 PRO</h1>
-  <p class="subtitle">Control productivo, sanitario y económico · Versión comercial 4.10</p>
+  <p class="subtitle">Control productivo, sanitario y económico · Versión comercial 4.11</p>
 
   <div class="tabs">
     <div class="tab active" onclick="mostrarTab('resumen')">Resumen</div>
@@ -312,17 +312,13 @@
         </div>
         <div class="progress-bar"><div id="progreso-crianza" class="progress"></div></div>
         <div id="alertas-resumen"></div>
-        <div id="plan-alimentacion-resumen" class="metricas" style="margin:12px 0">
-          <div class="metrica g3"><h3>Alimento actual</h3><p id="alimento-actual">-</p><small>Según edad del lote</small></div>
-          <div class="metrica g12"><h3>Próximo alimento</h3><p id="alimento-proximo">-</p><small id="alimento-fecha-cambio">-</small></div>
-          <div class="metrica g4"><h3>Faltan para el cambio</h3><p id="alimento-cuenta-regresiva">-</p><small id="alimento-cambio-detalle">-</small></div>
-        </div>
         <div class="metricas">
           <div class="metrica g9"><h3>Lote activo</h3><p id="nombre-lote-activo">-</p><small id="estado-lote-texto">-</small></div>
           <div class="metrica g1"><h3>Pollos vivos</h3><p id="vivos">0</p><small id="supervivencia-resumen">0%</small></div>
           <div class="metrica g2"><h3>Mortalidad</h3><p id="muertos">0</p><small id="mortalidad-resumen">0%</small></div>
           <div class="metrica g4"><h3>Días de vida</h3><p id="dias-vida">0</p><small id="fecha-nacimiento-lote">Nac: -</small></div>
-          <div class="metrica g3"><h3>Consumo esperado hoy</h3><p id="consumo-diario-esperado">0 kg</p><small>Referencia por edad</small></div>
+          <div class="metrica g3"><h3>Consumo esperado hoy</h3><p id="consumo-diario-esperado">0 kg</p><small id="alimento-actual" style="font-size:1.1rem;font-weight:700;display:block"></small><small>Referencia por edad</small></div>
+          <div class="metrica g12"><h3>Próximo alimento</h3><p id="alimento-proximo">-</p><small id="alimento-fecha-cambio" style="display:block">-</small><small id="alimento-cuenta-regresiva" style="font-size:1.05rem;font-weight:700;display:block"></small></div>
           <div class="metrica g12"><h3>Consumo real acumulado</h3><p id="consumo-real-acumulado">0 kg</p><small id="consumo-cumplimiento">Sin registros</small></div>
           <div class="metrica g7"><h3 id="titulo-peso-objetivo">Peso objetivo hoy</h3><p id="peso-objetivo-hoy">0 g</p><small id="peso-real-resumen">Real: sin registro</small></div>
           <div class="metrica g13"><h3 id="titulo-meta-peso">Meta fin de semana</h3><p id="peso-meta-semanal">0 g</p><small id="fecha-meta-semanal">Fecha meta: -</small></div>
@@ -758,7 +754,7 @@
     </div>
   </section>
 
-  <div class="footer">AviGenio COBB 4.8 · Funciona localmente y sin Internet · Respalda tus datos regularmente</div>
+  <div class="footer">AviGenio COBB 4.11 · Funciona localmente y sin Internet · Respalda tus datos regularmente</div>
 </div>
 
 <script>
@@ -1224,11 +1220,10 @@ function actualizarResumen(){
   document.getElementById('costo-acumulado-resumen').textContent=dinero(costos.total);document.getElementById('costo-pollo-resumen').textContent=dinero(costos.porPollo);document.getElementById('costo-kg-resumen').textContent=dinero(costos.porKg);
   document.getElementById('progreso-crianza').style.width=clamp((Math.max(dia,0)/lote.edadVenta)*100,0,100)+'%';
   const planAlimento=planAlimentacionResumen(lote,dia);
-  document.getElementById('alimento-actual').textContent=planAlimento.actual;
+  document.getElementById('alimento-actual').textContent=fueraTabla||dia<0||lote.estado==='cerrado'?'':`de ${planAlimento.actual}`;
   document.getElementById('alimento-proximo').textContent=planAlimento.proximo;
   document.getElementById('alimento-fecha-cambio').textContent=planAlimento.fecha;
-  document.getElementById('alimento-cuenta-regresiva').textContent=planAlimento.restantes===null?'-':`${planAlimento.restantes} ${planAlimento.restantes===1?'día':'días'}`;
-  document.getElementById('alimento-cambio-detalle').textContent=planAlimento.detalle;
+  document.getElementById('alimento-cuenta-regresiva').textContent=planAlimento.restantes===null?planAlimento.detalle:`${planAlimento.restantes===1?'Falta':'Faltan'} ${planAlimento.restantes} ${planAlimento.restantes===1?'día':'días'}`;
   const alertas=[];
   if(planAlimento.aviso)alertas.push(`<div class="alert warning">🍽️ ${escapeHtml(planAlimento.aviso)}</div>`);
   if(lote.estado!=='cerrado' && (dia===21 || dia===35))alertas.push(`<div class="alert info">🍽️ Hoy corresponde iniciar el alimento de ${fasePorDia(dia)}.</div>`);
